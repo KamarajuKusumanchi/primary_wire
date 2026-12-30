@@ -128,7 +128,7 @@ sources:
     name: Altria Group, Inc.
     ticker: MO
     ir_url: https://investor.altria.com/
-    news_releases_path: press-releases
+    news_path: press-releases/default.aspx
   - slug: amazon
     name: Amazon.com, Inc.
     ticker: AMZN
