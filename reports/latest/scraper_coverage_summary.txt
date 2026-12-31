@@ -1,14 +1,14 @@
-Sources in sources.yaml:     339
-With automated scraper:      48 (14.2%)
-Without automated scraper:   291
+Sources in sources.yaml:     340
+With automated scraper:      48 (14.1%)
+Without automated scraper:   292
 
 Coverage by platform:
 
   platform           total  configured   missing  percentage_done
-  notified             129          20       109            15.5%
+  notified             130          20       110            15.4%
   q4                    91          15        76            16.5%
   unknown               76           0        76             0.0%
   investis              16           3        13            18.8%
   investorroom          17           8         9            47.1%
   aem                   10           2         8            20.0%
-  TOTAL                339          48       291            14.2%
+  TOTAL                340          48       292            14.1%
