@@ -158,7 +158,7 @@ def build_missing_df(uncovered: list[dict], platform_map: pd.DataFrame) -> pd.Da
     match (ir_platform.csv missing or stale) gets "unknown" and is called
     out on stderr so the gap is visible instead of silently blank. Because
     resolve_listing_url() can't guess a listing path for "unknown", those
-    rows fall back to showing just the site root.
+    rows show just the site root unless sources.yaml sets a listing path.
 
     This is the single source of truth for "uncovered + platform" used by
     both missing_coverage_csv() and platform_breakdown(), so the two can't

@@ -349,9 +349,10 @@ def resolve_listing_url(record: dict, platform: str) -> str:
     detect_ir_platform.py's own detection fetch, this just needs *a*
     browsable listing URL, not one pinned to a specific year.
 
-    For "unknown" (or any platform not in PLATFORMS), there's no reliable
-    field to join -- we don't know what shape this site's listing path
-    takes -- so the site root from resolve_scrape_url() is returned
+    For "unknown" (or any platform not in PLATFORMS), there's no platform
+    default to guess from, but a listing path set explicitly on the record
+    ("news_releases_path", else "news_path") is still honored. Only when the
+    record has neither is the site root from resolve_scrape_url() returned
     unchanged.
     """
     base_url = resolve_scrape_url(record)
@@ -360,7 +361,10 @@ def resolve_listing_url(record: dict, platform: str) -> str:
 
     field_default = _LISTING_PATH_DEFAULTS.get(platform)
     if field_default is None:
-        return base_url
+        path = record.get("news_releases_path") or record.get("news_path")
+        if not path:
+            return base_url
+        return join_url_path(base_url, strip_year_placeholder(path))
 
     field_name, default_path = field_default
     path = record.get(field_name) or default_path

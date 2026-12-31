@@ -31,6 +31,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
+import pytest  # noqa: E402
+
+from reporting import detect_ir_platform  # noqa: E402
 from reporting.detect_ir_platform import (  # noqa: E402
     PLATFORM_INVESTIS,
     PLATFORM_NOTIFIED,
@@ -154,3 +157,75 @@ def test_sysco_footer_only_page_is_not_misclassified_as_notified():
 
 def test_home_depot_page_is_not_misclassified_as_notified():
     assert detect_platform_from_html(HOME_DEPOT_PAGE) == PLATFORM_INVESTIS
+
+# ---------------------------------------------------------------------------
+# news_releases_path: the listing page it names is the one page fetched, and
+# it appears in scrape_url. Modeled on Bio-Techne.
+# ---------------------------------------------------------------------------
+
+ROOT_URL = "https://investors.bio-techne.com/"
+LISTING_URL = "https://investors.bio-techne.com/press-releases"
+
+PLAIN_PAGE = "<html><body>No fingerprint here</body></html>"
+LISTING_PAGE = (
+    '<html><body><a href="/press-releases/detail/544/bio-techne-declares-dividend">'
+    "Bio-Techne Declares Dividend</a></body></html>"
+)
+
+
+class _FakeResponse:
+    def __init__(self, url, text):
+        self.url, self.text = url, text
+
+    def raise_for_status(self):
+        if self.text is None:
+            raise RuntimeError("HTTP 403")
+
+
+class _FakeSession:
+    """Serves canned pages; a URL not in *pages* fails like an HTTP error."""
+
+    def __init__(self, pages):
+        self.pages, self.requested = pages, []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def get(self, url, **kwargs):
+        self.requested.append(url)
+        return _FakeResponse(url, self.pages.get(url))
+
+
+@pytest.mark.parametrize(
+    "pages, expected_platform",
+    [
+        ({LISTING_URL: LISTING_PAGE}, "notified"),
+        ({LISTING_URL: PLAIN_PAGE}, "unknown"),
+        # Fetch fails: scrape_url must still use the path
+        ({}, "unknown"),
+    ],
+)
+def test_news_releases_path_is_fetched_directly(
+    tmp_path, monkeypatch, capsys, pages, expected_platform
+):
+    sources = tmp_path / "sources.yaml"
+    sources.write_text(
+        "sources:\n"
+        "  - slug: bio-techne\n"
+        "    ticker: TECH\n"
+        f"    ir_url: {ROOT_URL}\n"
+        "    news_releases_path: press-releases\n",
+        encoding="utf-8",
+    )
+    session = _FakeSession(pages)
+    monkeypatch.setattr(detect_ir_platform, "new_session", lambda: session)
+
+    assert detect_ir_platform.main(["--slug", "bio-techne", "--sources", str(sources)]) == 0
+
+    assert capsys.readouterr().out.splitlines()[1] == (
+        f"bio-techne,TECH,{expected_platform},{expected_platform},{LISTING_URL}"
+    )
+    assert session.requested == [LISTING_URL]

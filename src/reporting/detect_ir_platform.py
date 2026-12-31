@@ -192,7 +192,7 @@ stays "aem" throughout. See determine_strategy() and the "Platform vs.
 strategy" comment above GATED_SLUGS for the full mapping.
 
 scrape_url is the full press-release *listing* URL for the detected
-platform/strategy -- the site root actually fetched for detection
+platform/strategy -- the site root
 (news_url if set, else ir_url; see resolve_scrape_url()) plus that
 platform's listing path (sources.yaml's "news_path" for q4,
 "news_releases_path" for investorroom/notified/notified_gated/investis;
@@ -201,8 +201,8 @@ see resolve_listing_url()/_resolve_listing_platform(), or run
 directly pasteable into a browser to see the same page the platform was
 detected from, e.g. https://news.lockheedmartin.com/news-releases?category=788
 rather than just https://news.lockheedmartin.com/. For "unknown" rows,
-there's no reliable listing path to join, so scrape_url falls back to the
-bare site root. For the handful of sources where news_url differs from
+scrape_url uses the source's explicit "news_releases_path" or "news_path"
+if it has one, else the bare site root. For the handful of sources where news_url differs from
 ir_url (e.g. IBM, Lockheed Martin), ir_url itself is intentionally NOT in
 this output; look it up in sources.yaml by slug if you need it.
 To view this as a human-friendly fixed-width table, pipe it through the
@@ -891,8 +891,9 @@ def detect_platform(
     ir_url: str, session, timeout: int, slug: str = "",
     news_path: str = "", news_details_segment: str = "",
     debug_dump_html: Optional[Path] = None,
+    news_releases_path: str = "",
 ) -> tuple[str, str]:
-    """Fetch *ir_url* (or its news_path sub-page, if given) and return
+    """Fetch *ir_url* (or its configured listing sub-page) and return
     (platform, strategy) -- see "Platform vs. strategy" above GATED_SLUGS
     for what each means.
 
@@ -911,6 +912,10 @@ def detect_platform(
     rather than ir_url itself -- e.g. Travelers -- so fetching ir_url alone
     would never see those links and would misclassify the site as
     "unknown".
+
+    *news_releases_path* (from sources.yaml) works the same way for
+    non-Q4 sites, and is used when *news_path* is empty: that page is
+    fetched instead of ir_url, not in addition to it.
 
     *news_details_segment*, if given (from sources.yaml's
     "news_details_segment" field), is passed to the Q4 signal checks so
@@ -940,7 +945,7 @@ def detect_platform(
     """
     if not ir_url:
         return PLATFORM_UNKNOWN, PLATFORM_UNKNOWN
-    fetch_url = _join_news_path(ir_url, news_path)
+    fetch_url = _join_news_path(ir_url, news_path or news_releases_path)
     try:
         final_url, html = fetch_html(fetch_url, session, timeout=timeout)
         if final_url != fetch_url:
@@ -1104,6 +1109,7 @@ def detect_platforms_parallel(df: pd.DataFrame, workers: int, timeout: int) -> p
                 resolve_scrape_url(row), session, timeout=timeout, slug=row.get("slug", ""),
                 news_path=row.get("news_path", ""),
                 news_details_segment=row.get("news_details_segment", ""),
+                news_releases_path=row.get("news_releases_path", ""),
             )
         return idx, platform, strategy
 
@@ -1410,6 +1416,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         ticker                = row.get("ticker", "")
         news_path             = row.get("news_path", "")
         news_details_segment  = row.get("news_details_segment", "")
+        news_releases_path    = row.get("news_releases_path", "")
     elif args.url:
         # URL not in sources.yaml — detect directly, nothing to fall back to
         scrape_url            = args.url
@@ -1417,6 +1424,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         ticker                = ""
         news_path             = ""
         news_details_segment  = ""
+        news_releases_path    = ""
     else:
         print(f"error: no sources.yaml record found for '{query}'", file=sys.stderr)
         return 1
@@ -1426,6 +1434,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             scrape_url, session, timeout=args.timeout, slug=slug,
             news_path=news_path, news_details_segment=news_details_segment,
             debug_dump_html=args.debug_dump_html,
+            news_releases_path=news_releases_path,
         )
     # Report the full listing URL now that the platform/strategy is known
     # -- e.g. https://news.lockheedmartin.com/news-releases?category=788
