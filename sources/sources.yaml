@@ -227,6 +227,11 @@ sources:
     ticker: AXON
     ir_url: https://investor.axon.com/
     news_releases_path: press-releases
+  - slug: ball
+    name: Ball Corporation
+    ticker: BALL
+    ir_url: https://investors.ball.com/
+    news_releases_path: news-presentations/press-releases
   - slug: baxter
     name: Baxter International Inc.
     ticker: BAX

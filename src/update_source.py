@@ -36,6 +36,14 @@ LEGAL_SUFFIXES = [
     "Holding Company", "Holdings", "Holding", "Group", "L.L.C.", "LLC",
 ]
 
+# Optional listing-path fields, mapped to their prompt text. A source normally
+# needs at most one of them: news_path is for Q4 IR sites, news_releases_path
+# for the other platforms (see PLATFORMS in utils/sources_utils.py).
+LISTING_PATH_PROMPTS = {
+    "news_releases_path": "News releases path (non-Q4 sites)",
+    "news_path": "News path (Q4 sites)",
+}
+
 
 def make_slug(name: str) -> str:
     """Derive a short slug from a company's display name."""
@@ -115,6 +123,41 @@ def prompt_optional(text: str, default: str = "") -> Optional[str]:
     return val
 
 
+def listing_path_order(sources, existing=None) -> list[str]:
+    """Return the listing-path fields in the order they should be prompted.
+
+    A field already set on *existing* comes first. Otherwise, fields used by
+    more entries in sources.yaml come first.
+    """
+    counts = dict.fromkeys(LISTING_PATH_PROMPTS, 0)
+    for source in sources:
+        for field in counts:
+            if source.get(field):
+                counts[field] += 1
+
+    return sorted(
+        LISTING_PATH_PROMPTS,
+        key=lambda field: (not (existing and existing.get(field)), -counts[field]),
+    )
+
+
+def prompt_listing_paths(sources, existing=None) -> dict[str, Optional[str]]:
+    """Prompt for the listing-path fields, stopping once one of them has a value.
+
+    Returns the resulting value (or None) for every listing-path field,
+    including those that were never prompted for.
+    """
+    values = {
+        field: existing.get(field) if existing else None
+        for field in LISTING_PATH_PROMPTS
+    }
+    for field in listing_path_order(sources, existing):
+        values[field] = prompt_optional(LISTING_PATH_PROMPTS[field], default=values[field] or "")
+        if values[field]:
+            break
+    return values
+
+
 def main():
     yaml = YAML()
     yaml.preserve_quotes = True
@@ -159,6 +202,8 @@ def main():
         default=existing.get("news_url", "") if existing else "",
     )
 
+    listing_paths = prompt_listing_paths(sources, existing)
+
     if existing:
         original_snapshot = {
             "slug": existing.get("slug"),
@@ -166,6 +211,8 @@ def main():
             "ticker": existing.get("ticker"),
             "ir_url": existing.get("ir_url"),
             "news_url": existing.get("news_url"),
+            "news_releases_path": existing.get("news_releases_path"),
+            "news_path": existing.get("news_path"),
             "notes": existing.get("notes"),
         }
         existing["slug"] = slug
@@ -175,6 +222,11 @@ def main():
             existing["news_url"] = news_url
         elif "news_url" in existing:
             del existing["news_url"]
+        for field, value in listing_paths.items():
+            if value:
+                existing[field] = value
+            elif field in existing:
+                del existing[field]
         notes = prompt_optional("Notes", default=existing.get("notes", ""))
         if notes:
             existing["notes"] = notes
@@ -188,6 +240,8 @@ def main():
             "ticker": entry.get("ticker"),
             "ir_url": entry.get("ir_url"),
             "news_url": entry.get("news_url"),
+            "news_releases_path": entry.get("news_releases_path"),
+            "news_path": entry.get("news_path"),
             "notes": entry.get("notes"),
         }
         has_changes = new_snapshot != original_snapshot
@@ -195,17 +249,22 @@ def main():
         entry = {"slug": slug, "name": name, "ticker": ticker, "ir_url": ir_url}
         if news_url:
             entry["news_url"] = news_url
+        for field, value in listing_paths.items():
+            if value:
+                entry[field] = value
         sources.append(entry)
         action = "Added"
         has_changes = True
 
     print("\n--- Summary ---")
-    print(f"slug:     {entry.get('slug')}")
-    print(f"name:     {entry.get('name')}")
-    print(f"ticker:   {entry.get('ticker')}")
-    print(f"ir_url:   {entry.get('ir_url')}")
-    print(f"news_url: {entry.get('news_url', '(none)')}")
-    print(f"notes:    {entry.get('notes', '(none)')}")
+    print(f"slug:               {entry.get('slug')}")
+    print(f"name:               {entry.get('name')}")
+    print(f"ticker:             {entry.get('ticker')}")
+    print(f"ir_url:             {entry.get('ir_url')}")
+    print(f"news_url:           {entry.get('news_url', '(none)')}")
+    print(f"news_releases_path: {entry.get('news_releases_path', '(none)')}")
+    print(f"news_path:          {entry.get('news_path', '(none)')}")
+    print(f"notes:              {entry.get('notes', '(none)')}")
     print("---------------")
 
     if not has_changes:
