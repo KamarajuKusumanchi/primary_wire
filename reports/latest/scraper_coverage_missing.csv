@@ -6,12 +6,13 @@ adobe,ADBE,unknown,https://www.adobe.com/investor-relations/
 adp,ADP,q4,https://investors.adp.com/news/default.aspx
 aes,AES,notified,https://www.aes.com/investors/news-releases
 aflac,AFL,unknown,https://investors.aflac.com/
+aig,AIG,aem,https://www.aig.com/home/investor-relations
 airbnb,ABNB,unknown,https://investors.airbnb.com/
 akamai,AKAM,notified,https://www.ir.akamai.com/news-releases
 albemarle,ALB,unknown,https://investors.albemarle.com/
 alexandria-real-estate-equities,ARE,q4,https://investor.are.com/news/default.aspx
 allstate,ALL,notified,https://www.allstateinvestors.com/news-releases
-altria,MO,q4,https://www.altria.com/Investors/news/default.aspx
+altria,MO,q4,https://investor.altria.com/press-releases/default.aspx
 amazon,AMZN,unknown,https://ir.aboutamazon.com/
 amcor,AMCR,unknown,https://www.amcor.com/investors
 ameriprise,AMP,q4,https://ir.ameriprise.com/news/default.aspx
@@ -43,6 +44,7 @@ booking,BKNG,q4,https://ir.bookingholdings.com/news/default.aspx
 boston-scientific,BSX,investis,https://investors.bostonscientific.com/news-releases
 broadcom,AVGO,notified,https://investors.broadcom.com/news-releases
 builders-firstsource,BLDR,q4,https://investors.bldr.com/news/default.aspx
+bunge,BG,investis,https://investors.bunge.com/news-releases
 c-h-robinson,CHRW,q4,https://investor.chrobinson.com/news/default.aspx
 cadence,CDNS,q4,https://investor.cadence.com/news/default.aspx
 capital-one,COF,notified,https://investor.capitalone.com/news-releases
@@ -65,7 +67,7 @@ cognizant,CTSH,q4,https://investors.cognizant.com/news/default.aspx
 coherent,COHR,notified,https://www.coherent.com/company/investor-relations/news-releases
 colgate-palmolive,CL,notified,https://investor.colgatepalmolive.com/news-releases
 con-edison,ED,notified,https://investor.conedison.com/news-releases
-conagra,CAG,notified,https://www.conagrabrands.com/investor-relations/news-releases
+conagra,CAG,unknown,https://www.conagrabrands.com/investor-relations
 constellation-brands,STZ,notified,https://ir.cbrands.com/news-releases
 constellation-energy,CEG,notified,https://investors.constellationenergy.com/news-releases
 copart,CPRT,unknown,https://www.copart.com/content/us/en/investor-relations/investor-relations
@@ -76,11 +78,11 @@ crh,CRH,unknown,https://www.crh.com/investors/
 criver,CRL,notified,https://ir.criver.com/news-releases
 crowdstrike,CRWD,notified,https://ir.crowdstrike.com/press-releases
 crown-castle,CCI,notified,https://investor.crowncastle.com/news-releases
-csx,CSX,q4,https://investors.csx.com/news/default.aspx
+csx,CSX,notified,https://investors.csx.com/news-releases
 cummins,CMI,unknown,https://investor.cummins.com/
 cvs,CVS,q4,https://investors.cvshealth.com/news/default.aspx
 d-r-horton,DHI,investis,https://investor.drhorton.com/news-releases
-darden-restaurants,DRI,q4,https://investor.darden.com/news/default.aspx
+darden-restaurants,DRI,notified,https://investor.darden.com/news-releases
 davita,DVA,investorroom,https://investors.davita.com/news-releases
 deckers,DECK,notified,https://ir.deckers.com/news-events/press-releases
 deere,DE,unknown,https://investor.deere.com/
@@ -93,9 +95,10 @@ disney,DIS,q4,https://investors.thewaltdisneycompany.com/news/default.aspx
 dollar-tree,DLTR,notified,https://corporate.dollartree.com/investors/news-releases
 doordash,DASH,q4,https://ir.doordash.com/news/default.aspx
 dover,DOV,unknown,https://www.dovercorporation.com/investors
-dupont,DD,unknown,https://www.investors.dupont.com/
+dupont,DD,q4,https://www.investors.dupont.com/news/default.aspx
 eaton,ETN,notified,https://www.eaton.com/us/en-us/company/investor-relations.html/news-releases
 ebay,EBAY,q4,https://investors.ebayinc.com/news/default.aspx
+echostar,ECHO,notified,https://ir.echostar.com/news-releases
 ecolab,ECL,q4,https://investor.ecolab.com/news/default.aspx
 edison-international,EIX,unknown,https://www.edison.com/investors
 elevance-health,ELV,unknown,https://ir.elevancehealth.com/
@@ -106,6 +109,7 @@ eog-resources,EOG,investorroom,https://investors.eogresources.com/news-releases
 eqt,EQT,q4,https://ir.eqt.com/news/default.aspx
 equifax,EFX,notified,https://investor.equifax.com/news-releases
 erie-indemnity,ERIE,unknown,https://www.erieinsurance.com/investors
+essex-apartment-homes,ESS,q4,https://investors.essexapartmenthomes.com/news/default.aspx
 evergy,EVRG,notified,https://investors.evergy.com/news-releases
 everpure,P,notified,https://investor.everpuredata.com/news-releases
 exelon,EXC,notified,https://investors.exeloncorp.com/news-releases
@@ -122,6 +126,7 @@ fis-global,FIS,notified,https://www.investor.fisglobal.com/news-releases
 flex,FLEX,q4,https://investors.flex.com/news/default.aspx
 ford,F,q4,https://shareholder.ford.com/news/default.aspx
 fortinet,FTNT,notified,https://investor.fortinet.com/news-releases
+fortive,FTV,notified,https://investors.fortive.com/news-releases
 fox,FOXA,unknown,https://investor.foxcorporation.com/
 franklin-resources,BEN,unknown,https://investors.franklinresources.com/
 ge-aerospace,GE,notified,https://www.geaerospace.com/investor-relations/news-releases
@@ -158,12 +163,14 @@ jack-henry,JKHY,notified,https://ir.jackhenry.com/news-releases
 jb-hunt,JBHT,investis,https://investor.jbhunt.com/news-releases
 johnson-and-johnson,JNJ,q4,https://www.investor.jnj.com/news/default.aspx
 jp-morgan-chase,JPM,aem,https://www.jpmorganchase.com/ir
+kenvue,KVUE,q4,https://investors.kenvue.com/news/default.aspx
 keycorp,KEY,unknown,https://investor.key.com/
 keysight,KEYS,unknown,https://investor.keysight.com/
 kimco-realty,KIM,unknown,https://investors.kimcorealty.com/
 kinder-morgan,KMI,q4,https://ir.kindermorgan.com/news/default.aspx
 kkr,KKR,unknown,https://ir.kkr.com/
 kla,KLAC,notified,https://ir.kla.com/news-releases
+kraft-heinz,KHC,unknown,https://ir.kraftheinzcompany.com/
 kroger,KR,q4,https://ir.kroger.com/news/default.aspx
 l3harris,LHX,unknown,https://investors.l3harris.com/
 labcorp,LH,notified,https://ir.labcorp.com/news-releases
@@ -198,7 +205,7 @@ motorola-solutions,MSI,aem,https://www.motorolasolutions.com/investors.html
 msci,MSCI,notified,https://ir.msci.com/news-releases
 newmont,NEM,unknown,https://www.newmont.com/investors/
 news-corp,NWSA,notified,https://investors.newscorp.com/news-releases
-nike,NKE,unknown,https://investors.nike.com/
+nike,NKE,notified,https://investors.nike.com/news-releases
 northern-trust,NTRS,aem,https://www.northerntrust.com/united-states/about-us/investor-relations
 norwegian-cruise-line,NCLH,notified,https://www.nclhltd.com/investors/news-releases
 nrg,NRG,notified,https://investors.nrg.com/news-releases
@@ -206,6 +213,7 @@ nvidia,NVDA,aem,https://investor.nvidia.com/news/press-releases/default.aspx
 o-reilly-auto-parts,ORLY,unknown,https://corporate.oreillyauto.com/investor-relations-information/
 occidental-petroleum,OXY,unknown,https://www.oxy.com/investors/
 omnicom,OMC,q4,https://investor.omc.com/news/default.aspx
+oneok,OKE,investis,https://ir.oneok.com/news-releases
 onsemi,ON,notified,https://investor.onsemi.com/news-releases
 oracle,ORCL,q4,https://investor.oracle.com/news/default.aspx
 paccar,PCAR,q4,https://investors.paccar.com/news/default.aspx
@@ -224,6 +232,7 @@ revvity,RVTY,q4,https://ir.revvity.com/news/default.aspx
 rollins,ROL,notified,https://www.rollins.com/investors/news-releases
 ross-stores,ROST,notified,https://investors.rossstores.com/news-releases
 royal-caribbean,RCL,investorroom,https://www.rclinvestor.com/news-releases
+rtx,RTX,notified,https://investors.rtx.com/news-releases
 s-p-global,SPGI,unknown,https://investor.spglobal.com/
 salesforce,CRM,q4,https://investor.salesforce.com/news/default.aspx
 sba-communications,SBAC,unknown,https://ir.sbasite.com/
@@ -234,6 +243,7 @@ slb,SLB,notified,https://investorcenter.slb.com/news-releases
 smurfit-westrock,SW,q4,http://investors.smurfitwestrock.com/news/default.aspx
 solventum,SOLV,notified,https://investors.solventum.com/news-releases
 southern-company,SO,unknown,https://investor.southerncompany.com/
+southwest,LUV,notified,https://investors.southwest.com/news-releases
 spacex,SPCX,unknown,https://ir.spacex.com/
 stryker,SYK,unknown,https://investors.stryker.com/
 synchrony-financial,SYF,unknown,https://investors.synchrony.com/
@@ -265,7 +275,7 @@ verizon,VZ,notified,https://www.verizon.com/about/investors/news-releases
 vertex-pharmaceuticals,VRTX,notified,https://investors.vrtx.com/news-releases
 vertiv,VRT,q4,https://investors.vertiv.com/news/default.aspx
 visa,V,q4,https://investor.visa.com/news/default.aspx
-vistra,VST,investorroom,https://investor.vistracorp.com/news-releases
+vistra,VST,notified,https://investor.vistracorp.com/news-releases
 vivmark-residential,VMRK,notified,https://investors.vivmarkresidential.com/news-releases
 vulcan-materials,VMC,notified,https://www.vulcanmaterials.com/investors/news-releases
 wabtec,WAB,notified,https://ir.wabteccorp.com/news-releases

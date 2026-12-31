@@ -1,7 +1,7 @@
 
 S&P 500 companies:  503
-Covered in sources: 328
-Missing:            175
+Covered in sources: 325
+Missing:            178
 
 Missing tickers:
   A
@@ -90,6 +90,7 @@ Missing tickers:
   KDP
   KMB
   LEN
+  LNG
   LNT
   LYV
   MA
@@ -97,7 +98,6 @@ Missing tickers:
   MCO
   MET
   MNST
-  MOS
   MRSH
   MTB
   MTD
@@ -137,13 +137,16 @@ Missing tickers:
   REGN
   RF
   RJF
+  RKT
   RL
   RMD
+  ROIV
   ROK
   ROP
   RSG
   SBUX
   SKYD
+  SN
   SNA
   SRE
   STE
