@@ -191,20 +191,16 @@ group) while platform stays "q4"; and an AEM slug gets strategy
 stays "aem" throughout. See determine_strategy() and the "Platform vs.
 strategy" comment above GATED_SLUGS for the full mapping.
 
-scrape_url is the full press-release *listing* URL for the detected
-platform/strategy -- the site root
-(news_url if set, else ir_url; see resolve_scrape_url()) plus that
-platform's listing path (sources.yaml's "news_path" for q4,
-"news_releases_path" for investorroom/notified/notified_gated/investis;
-see resolve_listing_url()/_resolve_listing_platform(), or run
---list-platforms for the current field/default per platform) -- so it's
-directly pasteable into a browser to see the same page the platform was
-detected from, e.g. https://news.lockheedmartin.com/news-releases?category=788
-rather than just https://news.lockheedmartin.com/. For "unknown" rows,
-scrape_url uses the source's explicit "news_releases_path" or "news_path"
-if it has one, else the bare site root. For the handful of sources where news_url differs from
-ir_url (e.g. IBM, Lockheed Martin), ir_url itself is intentionally NOT in
-this output; look it up in sources.yaml by slug if you need it.
+scrape_url is the URL of the page the platform was detected from, so it can
+be pasted into a browser to see the evidence. That is the configured listing
+page (sources.yaml's "news_path" or "news_releases_path") if it matched,
+else the site root (news_url if set, else ir_url; see resolve_scrape_url()),
+e.g. https://ir.deckers.com/. It is not necessarily the press-release
+listing page. For "unknown" rows nothing was detected, so scrape_url is the
+configured listing page if there is one, else the site root. For the handful
+of sources where news_url differs from ir_url (e.g. IBM, Lockheed Martin),
+ir_url itself is intentionally NOT in this output; look it up in sources.yaml
+by slug if you need it.
 To view this as a human-friendly fixed-width table, pipe it through the
 companion script, e.g.:
   python src/reporting/detect_ir_platform.py --all | python src/print_csv_table.py
@@ -892,13 +888,14 @@ def detect_platform(
     news_path: str = "", news_details_segment: str = "",
     debug_dump_html: Optional[Path] = None,
     news_releases_path: str = "",
-) -> tuple[str, str]:
+) -> tuple[str, str, str]:
     """Fetch *ir_url* (or its configured listing sub-page) and return
-    (platform, strategy) -- see "Platform vs. strategy" above GATED_SLUGS
-    for what each means.
+    (platform, strategy, detected_url) -- see "Platform vs. strategy" above
+    GATED_SLUGS for what the first two mean. *detected_url* is the URL
+    whose page the platform was detected from, or "" if none matched.
 
-    Returns ('unknown', 'unknown') on any network or HTTP error so callers
-    always get a pair of strings rather than an exception.
+    Network and HTTP errors don't raise: if no page yields a fingerprint,
+    the result is ('unknown', 'unknown', '').
 
     ``session`` is a session built by new_session() -- always required, and
     always the caller's own, never a shared/global one. See new_session()'s
@@ -915,7 +912,10 @@ def detect_platform(
 
     *news_releases_path* (from sources.yaml) works the same way for
     non-Q4 sites, and is used when *news_path* is empty: that page is
-    fetched instead of ir_url, not in addition to it.
+    fetched first. If it can't be fetched or carries no fingerprint,
+    ir_url itself is tried next. Some listing pages fill in their releases
+    with JavaScript while the home page links to them in plain HTML -- e.g.
+    Deckers.
 
     *news_details_segment*, if given (from sources.yaml's
     "news_details_segment" field), is passed to the Q4 signal checks so
@@ -934,7 +934,8 @@ def detect_platform(
 
     *debug_dump_html*, if given, saves the raw fetched HTML to that path
     (creating parent directories as needed) before classification, mirroring
-    every scraper's own --debug-dump-html flag (scrape_q4_ir.py,
+    every scraper's own --debug-dump-html flag (if ir_url is also tried, the
+    file holds the last page fetched) (scrape_q4_ir.py,
     scrape_investis.py, scrape_investorroom.py, scrape_notified.py,
     scrape_notified_gated.py, scrape_aem_bny.py, scrape_aem_cme.py). Useful for sites this script
     gets wrong (or a site not yet in sources.yaml at all, via --url): dump
@@ -944,27 +945,35 @@ def detect_platform(
     there's no HTML yet at that point.
     """
     if not ir_url:
-        return PLATFORM_UNKNOWN, PLATFORM_UNKNOWN
-    fetch_url = _join_news_path(ir_url, news_path or news_releases_path)
-    try:
-        final_url, html = fetch_html(fetch_url, session, timeout=timeout)
-        if final_url != fetch_url:
-            logger.debug("Redirected: %s → %s", fetch_url, final_url)
-        if debug_dump_html:
-            debug_dump_html.parent.mkdir(parents=True, exist_ok=True)
-            debug_dump_html.write_text(html, encoding="utf-8")
-            logger.info("Saved HTML to %s", debug_dump_html)
-        platform = detect_platform_from_html(
-            html, news_details_segment=news_details_segment, news_path=news_path,
-        )
-    except Exception as exc:
-        logger.warning("fetch failed for %s: %s", fetch_url, exc)
-        return PLATFORM_UNKNOWN, PLATFORM_UNKNOWN
+        return PLATFORM_UNKNOWN, PLATFORM_UNKNOWN, ""
+    fetch_urls = [_join_news_path(ir_url, news_path or news_releases_path)]
+    if news_releases_path and not news_path and ir_url not in fetch_urls:
+        fetch_urls.append(ir_url)
+
+    platform, detected_url = PLATFORM_UNKNOWN, ""
+    for fetch_url in fetch_urls:
+        try:
+            final_url, html = fetch_html(fetch_url, session, timeout=timeout)
+            if final_url != fetch_url:
+                logger.debug("Redirected: %s → %s", fetch_url, final_url)
+            if debug_dump_html:
+                debug_dump_html.parent.mkdir(parents=True, exist_ok=True)
+                debug_dump_html.write_text(html, encoding="utf-8")
+                logger.info("Saved HTML to %s", debug_dump_html)
+            platform = detect_platform_from_html(
+                html, news_details_segment=news_details_segment, news_path=news_path,
+            )
+            detected_url = fetch_url if platform != PLATFORM_UNKNOWN else ""
+        except Exception as exc:
+            logger.warning("fetch failed for %s: %s", fetch_url, exc)
+            continue
+        if platform != PLATFORM_UNKNOWN:
+            break
 
     strategy = determine_strategy(platform, slug)
     if strategy != platform:
         logger.debug("Slug override: %s → strategy %s", slug, strategy)
-    return platform, strategy
+    return platform, strategy, detected_url
 
 # ---------------------------------------------------------------------------
 # sources.yaml helpers
@@ -1075,18 +1084,9 @@ def detect_platforms_parallel(df: pd.DataFrame, workers: int, timeout: int) -> p
     the two columns mean and how they can differ (e.g. platform "notified"
     with strategy "notified_gated" for a bot-gated slug, or platform "aem"
     with strategy "aem_bny"/"aem_cme" once a slug's bespoke scraper is
-    known). Rows retain the same order as *df*. Detection fetches each
-    row's resolved scrape URL (news_url if set, else ir_url -- see
-    resolve_scrape_url()), but the output's scrape_url column reports the
-    full press-release *listing* URL for the detected platform/strategy
-    instead -- see resolve_listing_url() and _resolve_listing_platform()
-    -- so a reader can paste this column directly into a browser and land
-    on the same listing page the platform was detected from (and that a
-    scraper would parse), rather than just the site root. (Previously this
-    reported the bare resolved scrape URL unconditionally, which for
-    InvestorRoom/Notified sources with a non-default news_releases_path --
-    e.g. Lockheed Martin's "news-releases?category=788" -- looked
-    plausible but wasn't the actual listing page.)
+    known). Rows retain the same order as *df*. scrape_url is the URL the
+    platform was detected from (see detect_platform()); for "unknown" rows
+    it's the configured listing page, else the site root.
     """
     rows = df[
         ["slug", "ticker", "ir_url", "news_url", "news_path",
@@ -1094,9 +1094,9 @@ def detect_platforms_parallel(df: pd.DataFrame, workers: int, timeout: int) -> p
     ].to_dict("records")
 
     # Pre-allocate results list so we can fill by index (preserves order)
-    results: list[Optional[tuple[str, str]]] = [None] * len(rows)
+    results: list[Optional[tuple[str, str, str]]] = [None] * len(rows)
 
-    def detect_one(idx_row: tuple[int, dict]) -> tuple[int, str, str]:
+    def detect_one(idx_row: tuple[int, dict]) -> tuple[int, str, str, str]:
         idx, row = idx_row
         # One session per row, opened and closed right here -- see
         # new_session()'s docstring for why this can't be a session shared
@@ -1105,26 +1105,27 @@ def detect_platforms_parallel(df: pd.DataFrame, workers: int, timeout: int) -> p
         # not a paginated scrape, so there's no keep-alive benefit being
         # given up by not caching it.
         with new_session() as session:
-            platform, strategy = detect_platform(
+            platform, strategy, detected_url = detect_platform(
                 resolve_scrape_url(row), session, timeout=timeout, slug=row.get("slug", ""),
                 news_path=row.get("news_path", ""),
                 news_details_segment=row.get("news_details_segment", ""),
                 news_releases_path=row.get("news_releases_path", ""),
             )
-        return idx, platform, strategy
+        return idx, platform, strategy, detected_url
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         futures = {pool.submit(detect_one, (i, r)): i for i, r in enumerate(rows)}
         for future in concurrent.futures.as_completed(futures):
-            idx, platform, strategy = future.result()
-            results[idx] = (platform, strategy)
+            idx, platform, strategy, detected_url = future.result()
+            results[idx] = (platform, strategy, detected_url)
 
     result_df = df[["slug", "ticker"]].copy()
-    result_df["platform"] = [platform for platform, _ in results]
-    result_df["strategy"] = [strategy for _, strategy in results]
+    result_df["platform"] = [platform for platform, _, _ in results]
+    result_df["strategy"] = [strategy for _, strategy, _ in results]
     result_df["scrape_url"] = [
-        resolve_listing_url(r, _resolve_listing_platform(platform, strategy))
-        for r, (platform, strategy) in zip(rows, results)
+        detected_url
+        or resolve_listing_url(r, _resolve_listing_platform(platform, strategy))
+        for r, (platform, strategy, detected_url) in zip(rows, results)
     ]
     return result_df[["slug", "ticker", "platform", "strategy", "scrape_url"]]
 
@@ -1430,20 +1431,15 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 1
 
     with new_session() as session:
-        platform, strategy = detect_platform(
+        platform, strategy, detected_url = detect_platform(
             scrape_url, session, timeout=args.timeout, slug=slug,
             news_path=news_path, news_details_segment=news_details_segment,
             debug_dump_html=args.debug_dump_html,
             news_releases_path=news_releases_path,
         )
-    # Report the full listing URL now that the platform/strategy is known
-    # -- e.g. https://news.lockheedmartin.com/news-releases?category=788
-    # rather than just https://news.lockheedmartin.com/ -- see
-    # resolve_listing_url() and _resolve_listing_platform(). row (when
-    # matched) carries news_releases_path for this; a bare --url with no
-    # sources.yaml match has no such field, so it falls back to the
-    # un-joined scrape_url for any known platform.
-    listing_url = resolve_listing_url(
+    # Report the page the platform was detected from. If nothing matched,
+    # report the configured listing page, else the site root.
+    scrape_url = detected_url or resolve_listing_url(
         row.to_dict() if row is not None else {"ir_url": scrape_url},
         _resolve_listing_platform(platform, strategy),
     )
@@ -1452,7 +1448,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         "ticker":      ticker,
         "platform":    platform,
         "strategy":    strategy,
-        "scrape_url":  listing_url,
+        "scrape_url":  scrape_url,
     }])
     print_csv(result[["slug", "ticker", "platform", "strategy", "scrape_url"]])
     return 0

@@ -200,16 +200,16 @@ class _FakeSession:
 
 
 @pytest.mark.parametrize(
-    "pages, expected_platform",
+    "pages, expected_platform, expected_requests",
     [
-        ({LISTING_URL: LISTING_PAGE}, "notified"),
-        ({LISTING_URL: PLAIN_PAGE}, "unknown"),
+        ({LISTING_URL: LISTING_PAGE}, "notified", [LISTING_URL]),
+        ({LISTING_URL: PLAIN_PAGE}, "unknown", [LISTING_URL, ROOT_URL]),
         # Fetch fails: scrape_url must still use the path
-        ({}, "unknown"),
+        ({}, "unknown", [LISTING_URL, ROOT_URL]),
     ],
 )
 def test_news_releases_path_is_fetched_directly(
-    tmp_path, monkeypatch, capsys, pages, expected_platform
+    tmp_path, monkeypatch, capsys, pages, expected_platform, expected_requests
 ):
     sources = tmp_path / "sources.yaml"
     sources.write_text(
@@ -228,4 +228,86 @@ def test_news_releases_path_is_fetched_directly(
     assert capsys.readouterr().out.splitlines()[1] == (
         f"bio-techne,TECH,{expected_platform},{expected_platform},{LISTING_URL}"
     )
-    assert session.requested == [LISTING_URL]
+    assert session.requested == expected_requests
+
+
+# Deckers: the listing page's releases are filled in by JavaScript, so its HTML
+# has no release links, but the IR home page links to them directly.
+DECKERS_ROOT_URL = "https://ir.deckers.com/"
+DECKERS_LISTING_URL = "https://ir.deckers.com/news-events/press-releases"
+DECKERS_HOME_PAGE = (
+    '<html><body><a href="/news-events/press-releases/detail/666/'
+    'deckers-brands-reports-second-quarter-fiscal-year-2027-financial-results">'
+    "Q2 2027 Earnings Release</a></body></html>"
+)
+
+
+@pytest.mark.parametrize(
+    "listing_page",
+    [PLAIN_PAGE, None],
+    ids=["listing-has-no-fingerprint", "listing-fetch-fails"],
+)
+def test_home_page_is_tried_when_listing_page_is_not_enough(listing_page):
+    session = _FakeSession({
+        DECKERS_LISTING_URL: listing_page,
+        DECKERS_ROOT_URL: DECKERS_HOME_PAGE,
+    })
+
+    result = detect_ir_platform.detect_platform(
+        DECKERS_ROOT_URL, session, timeout=1, slug="deckers",
+        news_releases_path="news-events/press-releases",
+    )
+
+    assert result == (PLATFORM_NOTIFIED, PLATFORM_NOTIFIED, DECKERS_ROOT_URL)
+    assert session.requested == [DECKERS_LISTING_URL, DECKERS_ROOT_URL]
+
+
+@pytest.mark.parametrize("target", [["--slug", "deckers"], ["--all"]])
+def test_scrape_url_is_the_page_the_platform_was_detected_from(
+    tmp_path, monkeypatch, capsys, target
+):
+    sources = tmp_path / "sources.yaml"
+    sources.write_text(
+        "sources:\n"
+        "  - slug: deckers\n"
+        "    ticker: DECK\n"
+        f"    ir_url: {DECKERS_ROOT_URL}\n"
+        "    news_releases_path: news-events/press-releases\n",
+        encoding="utf-8",
+    )
+    session = _FakeSession({
+        DECKERS_LISTING_URL: PLAIN_PAGE,
+        DECKERS_ROOT_URL: DECKERS_HOME_PAGE,
+    })
+    monkeypatch.setattr(detect_ir_platform, "new_session", lambda: session)
+    config = tmp_path / "scraper_config.yaml"
+    config.write_text("{}\n", encoding="utf-8")
+
+    args = target + ["--sources", str(sources), "--scraper-config", str(config)]
+    assert detect_ir_platform.main(args) == 0
+
+    assert capsys.readouterr().out.splitlines()[1] == (
+        f"deckers,DECK,notified,notified,{DECKERS_ROOT_URL}"
+    )
+
+
+def test_scrape_url_is_not_a_guessed_listing_path(tmp_path, monkeypatch, capsys):
+    """With no configured listing path only the root is fetched, so the root
+    must be reported, not the platform's default path (news-releases)."""
+    sources = tmp_path / "sources.yaml"
+    sources.write_text(
+        "sources:\n"
+        "  - slug: deckers\n"
+        "    ticker: DECK\n"
+        f"    ir_url: {DECKERS_ROOT_URL}\n",
+        encoding="utf-8",
+    )
+    session = _FakeSession({DECKERS_ROOT_URL: DECKERS_HOME_PAGE})
+    monkeypatch.setattr(detect_ir_platform, "new_session", lambda: session)
+
+    assert detect_ir_platform.main(["--slug", "deckers", "--sources", str(sources)]) == 0
+
+    assert capsys.readouterr().out.splitlines()[1] == (
+        f"deckers,DECK,notified,notified,{DECKERS_ROOT_URL}"
+    )
+    assert session.requested == [DECKERS_ROOT_URL]
