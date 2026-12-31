@@ -1,7 +1,7 @@
 
 S&P 500 companies:  503
-Covered in sources: 326
-Missing:            177
+Covered in sources: 331
+Missing:            172
 
 Missing tickers:
   A
@@ -50,7 +50,6 @@ Missing tickers:
   EG
   EL
   EQIX
-  ES
   ETR
   EW
   EXE
@@ -111,7 +110,6 @@ Missing tickers:
   NWS
   NXPI
   ODFL
-  OKTA
   OTIS
   PANW
   PAYX
@@ -126,7 +124,6 @@ Missing tickers:
   PNC
   PNR
   PNW
-  PPG
   PPL
   PRU
   PSA
@@ -155,7 +152,6 @@ Missing tickers:
   TDG
   TDY
   TFC
-  TGT
   TKO
   TRMB
   TSN
@@ -180,4 +176,3 @@ Missing tickers:
   WST
   XEL
   XYZ
-  ZTS

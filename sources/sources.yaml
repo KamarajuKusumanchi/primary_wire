@@ -616,6 +616,11 @@ sources:
     name: Everpure, Inc.
     ticker: P
     ir_url: https://investor.everpuredata.com/
+  - slug: eversource
+    name: Eversource Energy
+    ticker: ES
+    ir_url: https://investors.eversource.com/
+    news_releases_path: news-events/news-releases
   - slug: exelon
     name: Exelon Corporation
     ticker: EXC
@@ -1114,6 +1119,11 @@ sources:
     name: Occidental Petroleum Corporation
     ticker: OXY
     ir_url: https://www.oxy.com/investors/
+  - slug: okta
+    name: Okta, Inc.
+    ticker: OKTA
+    ir_url: https://investor.okta.com/
+    news_path: news-and-events/news-releases/default.aspx
   - slug: omnicom
     name: Omnicom Group Inc.
     ticker: OMC
@@ -1167,6 +1177,11 @@ sources:
     name: Phillips 66
     ticker: PSX
     ir_url: https://investor.phillips66.com/
+  - slug: ppg
+    name: PPG Industries, Inc.
+    ticker: PPG
+    ir_url: https://investor.ppg.com/
+    news_path: news/default.aspx
   - slug: ptc
     name: PTC Inc.
     ticker: PTC
@@ -1317,6 +1332,10 @@ sources:
     name: Targa Resources Corp.
     ticker: TRGP
     ir_url: https://www.targaresources.com/investors
+  - slug: target
+    name: Target Corporation
+    ticker: TGT
+    ir_url: https://corporate.target.com/investors
   - slug: te-connectivity
     name: TE Connectivity plc
     ticker: TEL
@@ -1497,3 +1516,8 @@ sources:
     name: Zimmer Biomet Holdings, Inc.
     ticker: ZBH
     ir_url: https://investor.zimmerbiomet.com/
+  - slug: zoetis
+    name: Zoetis Inc.
+    ticker: ZTS
+    ir_url: https://investor.zoetis.com/
+    news_path: news/default.aspx

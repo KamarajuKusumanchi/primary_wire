@@ -131,6 +131,7 @@ erie-indemnity,ERIE,unknown,unknown,https://www.erieinsurance.com/investors
 essex-apartment-homes,ESS,q4,q4_ir,https://investors.essexapartmenthomes.com/
 evergy,EVRG,notified,notified,https://investors.evergy.com/
 everpure,P,notified,notified,https://investor.everpuredata.com/
+eversource,ES,notified,notified,https://investors.eversource.com/news-events/news-releases
 exelon,EXC,notified,notified,https://investors.exeloncorp.com/
 expedia,EXPE,q4,q4_ir,https://ir.expediagroup.com/
 extra-space,EXR,q4,q4_ir,https://ir.extraspace.com/
@@ -247,6 +248,7 @@ nrg,NRG,notified,notified,https://investors.nrg.com/
 nvidia,NVDA,aem,aem,https://investor.nvidia.com/news/press-releases/default.aspx
 o-reilly-auto-parts,ORLY,unknown,unknown,https://corporate.oreillyauto.com/investor-relations-information/
 occidental-petroleum,OXY,unknown,unknown,https://www.oxy.com/investors/
+okta,OKTA,q4,q4_ir,https://investor.okta.com/news-and-events/news-releases/default.aspx
 omnicom,OMC,q4,q4_ir,https://investor.omc.com/
 oneok,OKE,investis,investis,https://ir.oneok.com/
 onsemi,ON,notified,notified,https://investor.onsemi.com/
@@ -260,6 +262,7 @@ paypal,PYPL,q4,q4_ir,https://investor.pypl.com/
 pepsi,PEP,unknown,unknown,https://www.pepsico.com/investors
 pg-and-e,PCG,unknown,unknown,https://investor.pgecorp.com/
 phillips-66,PSX,unknown,unknown,https://investor.phillips66.com/
+ppg,PPG,q4,q4_ir,https://investor.ppg.com/news/default.aspx
 ptc,PTC,q4,q4_ir,https://investor.ptc.com/
 qualcomm,QCOM,unknown,unknown,https://investor.qualcomm.com/
 quanta-services,PWR,notified,notified,https://investors.quantaservices.com/
@@ -296,6 +299,7 @@ t-rowe-price,TROW,notified,notified,https://investors.troweprice.com/
 take-two-games,TTWO,unknown,unknown,https://www.take2games.com/ir
 tapestry,TPR,notified,notified,https://investors.tapestry.com/
 targa-resources,TRGP,notified,notified,https://www.targaresources.com/investors
+target,TGT,unknown,unknown,https://corporate.target.com/investors
 te-connectivity,TEL,notified,notified,https://investors.te.com/
 teradyne,TER,notified,notified,https://investors.teradyne.com/news-events/press-releases
 tesla,TSLA,unknown,unknown,https://ir.tesla.com/
@@ -339,3 +343,4 @@ xylem,XYL,unknown,unknown,https://www.xylem.com/en-us/investors/
 yum-brands,YUM,unknown,unknown,https://investors.yum.com/
 zebra,ZBRA,q4,q4_ir,https://investors.zebra.com/
 zimmer-biomet,ZBH,investis,investis,https://investor.zimmerbiomet.com/
+zoetis,ZTS,q4,q4_ir,https://investor.zoetis.com/news/default.aspx
